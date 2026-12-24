@@ -72,7 +72,7 @@ print(f"train: {len(unique[:split])} lines, val: {len(unique[split:])} lines")
 
 **Cell 3:**
 ```python
-%pip install -q tokenizers
+%pip install -q "tokenizers<1"
 
 import torch, torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
@@ -82,6 +82,8 @@ import math
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Device: {device}")
 ```
+
+The version constraint keeps the BPE `trainers` API used below. If the notebook reports that a kernel restart is needed after installation, restart it and rerun Cells 1–3.
 
 **Cell 4:**
 ```python
