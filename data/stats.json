@@ -1,0 +1,9 @@
+{
+  "raw_bytes": 1449565,
+  "raw_lines": 21981,
+  "unique_lines": 16144,
+  "train_lines": 14529,
+  "val_lines": 1615,
+  "train_bytes": 1078633,
+  "val_bytes": 169238
+}

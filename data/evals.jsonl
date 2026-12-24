@@ -1,0 +1,12 @@
+{"prompt": "The proton is composed of", "expected": "three quarks"}
+{"prompt": "In quantum chromodynamics, the force between quarks is mediated by", "expected": "gluons"}
+{"prompt": "The strong nuclear force becomes stronger as quarks are", "expected": "pulled apart"}
+{"prompt": "A baryon is made of", "expected": "three quarks"}
+{"prompt": "Confinement means that isolated quarks", "expected": "cannot be observed"}
+{"prompt": "The color charge has three types: red, green, and", "expected": "blue"}
+{"prompt": "Asymptotic freedom implies that at high energies, quarks behave almost like", "expected": "free particles"}
+{"prompt": "The proton's mass is mostly due to", "expected": "binding energy of the strong force"}
+{"prompt": "Lattice QCD is a computational method used to", "expected": "simulate quark-gluon interactions"}
+{"prompt": "The Higgs boson gives mass to", "expected": "fundamental particles"}
+{"prompt": "Parton distribution functions describe", "expected": "the momentum distribution of quarks inside a proton"}
+{"prompt": "Deep inelastic scattering experiments revealed that protons contain", "expected": "point-like constituents called partons"}

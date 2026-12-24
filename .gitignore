@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Training artifacts are generated in Colab and can be large.
+/models/
+
+# Keep source transcripts and their derived text out of the public repository.
+/Video_Transcripts/
+/all_transcript.txt
+/data/train.txt
+/data/val.txt
+
+# Contains a frame from a third-party video.
+/visual_guide/1_Sample_data.png
