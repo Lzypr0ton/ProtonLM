@@ -133,12 +133,17 @@ class TinyGPT(nn.Module):
         ])
         self.lm_head = nn.Linear(n_embd, vocab, bias=False)
         self.lm_head.weight = self.tok_emb.weight
+        self.register_buffer(
+            "causal_mask",
+            torch.triu(torch.ones(block_size, block_size), diagonal=1).bool()
+        )
     def forward(self, x, targets=None):
         Bsz, T = x.shape
         pos = torch.arange(T, device=x.device).unsqueeze(0)
         h = self.tok_emb(x) + self.pos_emb(pos)
+        mask = self.causal_mask[:T, :T]
         for layer in self.layers:
-            h = layer(h)
+            h = layer(h, src_mask=mask)
         logits = self.lm_head(h)
         loss = None
         if targets is not None:
@@ -149,6 +154,8 @@ model = TinyGPT(V).to(device)
 print(f"Params: {sum(p.numel() for p in model.parameters()):,}")
 print(f"Initial loss ≈ ln(V) = {math.log(V):.3f}")
 ```
+
+Rerun Cells 6–9 after this change so training and the saved checkpoint use causal attention.
 
 **Cell 7:**
 ```python

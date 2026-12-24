@@ -4,6 +4,7 @@ __pycache__/
 
 # Training artifacts are generated in Colab and can be large.
 /models/
+/notebooks/models/
 
 # Keep source transcripts and their derived text out of the public repository.
 /Video_Transcripts/
