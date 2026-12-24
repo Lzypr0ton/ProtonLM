@@ -24,6 +24,8 @@ ProtonLM/
 
 Four IDs in `ids.txt` do not yet have a matching transcript file: `FgJTqmpS2Jo`, `19ERkOgaJfE`, `SG07wNHyeOw`, and `6pp7L-jcLIc`. The current transcript folder contains 28 files; the split data and merged transcript reflect the files currently available.
 
+The available transcripts are about Figma/design, not proton physics. Cleaning and tokenization fix subtitle artifacts and word spacing, but the model needs proton/quark source text in its training data to answer proton questions.
+
 Raw and derived transcript text stays local and is excluded from this public repository. Only publish transcript material if you have the rights to redistribute it.
 
 ## Exact commands, in order
@@ -58,8 +60,14 @@ os.makedirs("models", exist_ok=True)
 
 **Cell 2** (upload `all_transcript.txt` into Colab's `data/` folder via the Files pane, then run):
 ```python
-lines = open("data/all_transcript.txt", encoding="utf-8-sig").read().splitlines()
-lines = [l.strip() for l in lines if l.strip() and not l.startswith("[VIDEO")]
+import html, re
+
+raw_lines = open("data/all_transcript.txt", encoding="utf-8-sig").read().splitlines()
+lines = []
+for line in raw_lines:
+    line = html.unescape(re.sub(r"<[^>]+>", "", line)).strip()
+    if line and not line.startswith("[VIDEO"):
+        lines.append(line)
 seen = set(); unique = []
 for l in lines:
     if l not in seen:
@@ -76,7 +84,7 @@ print(f"train: {len(unique[:split])} lines, val: {len(unique[split:])} lines")
 
 import torch, torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
-from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 import math
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -88,8 +96,13 @@ The version constraint keeps the BPE `trainers` API used below. If the notebook 
 **Cell 4:**
 ```python
 tokenizer = Tokenizer(models.BPE(unk_token="[UNK]"))
-tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
-trainer = trainers.BpeTrainer(vocab_size=2048, special_tokens=["[BOS]", "[EOS]", "[UNK]"])
+tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+tokenizer.decoder = decoders.ByteLevel()
+trainer = trainers.BpeTrainer(
+    vocab_size=2048,
+    special_tokens=["[BOS]", "[EOS]", "[UNK]"],
+    initial_alphabet=pre_tokenizers.ByteLevel.alphabet()
+)
 tokenizer.train(["data/train.txt"], trainer)
 tokenizer.save("models/tokenizer.json")
 V = tokenizer.get_vocab_size()
