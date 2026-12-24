@@ -26,7 +26,7 @@ Four IDs in `ids.txt` do not yet have a matching transcript file: `FgJTqmpS2Jo`,
 
 The available transcripts are about Figma/design, not proton physics. Cleaning and tokenization fix subtitle artifacts and word spacing, but the model needs proton/quark source text in its training data to answer proton questions.
 
-For better Figma completions, add more rights-cleared Figma transcripts to `all_transcript.txt` before splitting the data. Keep evaluation prompts out of training. The notebook trains for up to 50 epochs and saves the checkpoint with the lowest validation loss.
+For better Figma completions, add more rights-cleared Figma transcripts to `all_transcript.txt` before splitting the data. Keep evaluation prompts out of training. The notebook trains for up to 200 epochs, stops after 10 epochs without validation improvement, and restores the checkpoint with the lowest validation loss.
 
 Raw and derived transcript text stays local and is excluded from this public repository. Only publish transcript material if you have the rights to redistribute it.
 
@@ -179,9 +179,11 @@ If you already ran an earlier version, rerun Cells 2–9 so the data format, tok
 **Cell 7:**
 ```python
 opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
-EPOCHS = 50
+EPOCHS = 200
+PATIENCE = 10
 best_val_loss = float("inf")
 best_epoch = 0
+epochs_without_improvement = 0
 checkpoint_path = "models/checkpoint.pt"
 
 for epoch in range(EPOCHS):
@@ -212,9 +214,15 @@ for epoch in range(EPOCHS):
     if avg_val_loss < best_val_loss:
         best_val_loss = avg_val_loss
         best_epoch = epoch + 1
+        epochs_without_improvement = 0
         torch.save(model.state_dict(), checkpoint_path)
+    else:
+        epochs_without_improvement += 1
 
     print(f"Epoch {epoch+1}: train={avg_train_loss:.4f}  val={avg_val_loss:.4f}")
+    if epochs_without_improvement >= PATIENCE:
+        print(f"Early stopping after {PATIENCE} epochs without validation improvement.")
+        break
 
 model.load_state_dict(torch.load(checkpoint_path, map_location=device, weights_only=True))
 print(f"Restored best checkpoint: epoch {best_epoch}, val={best_val_loss:.4f}")
