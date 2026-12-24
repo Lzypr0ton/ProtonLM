@@ -90,7 +90,7 @@ The version constraint keeps the BPE `trainers` API used below. If the notebook 
 tokenizer = Tokenizer(models.BPE(unk_token="[UNK]"))
 tokenizer.pre_tokenizer = pre_tokenizers.Whitespace()
 trainer = trainers.BpeTrainer(vocab_size=2048, special_tokens=["[BOS]", "[EOS]", "[UNK]"])
-tokenizer.train_from_file("data/train.txt", trainer)
+tokenizer.train(["data/train.txt"], trainer)
 tokenizer.save("models/tokenizer.json")
 V = tokenizer.get_vocab_size()
 print(f"Vocab size: {V}")
