@@ -10,6 +10,7 @@ __pycache__/
 /all_transcript.txt
 /data/train.txt
 /data/val.txt
+/notebooks/data/
 
 # Contains a frame from a third-party video.
 /visual_guide/1_Sample_data.png

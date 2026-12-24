@@ -56,9 +56,9 @@ os.makedirs("data", exist_ok=True)
 os.makedirs("models", exist_ok=True)
 ```
 
-**Cell 2** (upload `all_transcript.txt` via the Files pane, then run):
+**Cell 2** (upload `all_transcript.txt` into Colab's `data/` folder via the Files pane, then run):
 ```python
-lines = open("all_transcript.txt", encoding="utf-8-sig").read().splitlines()
+lines = open("data/all_transcript.txt", encoding="utf-8-sig").read().splitlines()
 lines = [l.strip() for l in lines if l.strip() and not l.startswith("[VIDEO")]
 seen = set(); unique = []
 for l in lines:
@@ -72,6 +72,8 @@ print(f"train: {len(unique[:split])} lines, val: {len(unique[split:])} lines")
 
 **Cell 3:**
 ```python
+%pip install -q tokenizers
+
 import torch, torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 from tokenizers import Tokenizer, models, pre_tokenizers, trainers
