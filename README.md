@@ -26,6 +26,8 @@ Four IDs in `ids.txt` do not yet have a matching transcript file: `FgJTqmpS2Jo`,
 
 The available transcripts are about Figma/design, not proton physics. Cleaning and tokenization fix subtitle artifacts and word spacing, but the model needs proton/quark source text in its training data to answer proton questions.
 
+For better Figma completions, add more rights-cleared Figma transcripts to `all_transcript.txt` before splitting the data. Keep evaluation prompts out of training. The notebook trains for up to 50 epochs and saves the checkpoint with the lowest validation loss.
+
 Raw and derived transcript text stays local and is excluded from this public repository. Only publish transcript material if you have the rights to redistribute it.
 
 ## Exact commands, in order
@@ -177,29 +179,51 @@ If you already ran an earlier version, rerun Cells 2–9 so the data format, tok
 **Cell 7:**
 ```python
 opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
-EPOCHS = 30
+EPOCHS = 50
+best_val_loss = float("inf")
+best_epoch = 0
+checkpoint_path = "models/checkpoint.pt"
+
 for epoch in range(EPOCHS):
     model.train()
-    train_loss = 0
+    train_loss = 0.0
+    train_tokens = 0
     for xb, yb in train_dl:
         xb, yb = xb.to(device), yb.to(device)
         _, loss = model(xb, yb)
         opt.zero_grad(); loss.backward(); opt.step()
-        train_loss += loss.item()
+        token_count = yb.numel()
+        train_loss += loss.item() * token_count
+        train_tokens += token_count
+
     model.eval()
-    val_loss = 0
+    val_loss = 0.0
+    val_tokens = 0
     with torch.no_grad():
         for xb, yb in val_dl:
-            _, loss = model(xb.to(device), yb.to(device))
-            val_loss += loss.item()
-    print(f"Epoch {epoch+1}: train={train_loss/len(train_dl):.4f}  val={val_loss/len(val_dl):.4f}")
+            yb = yb.to(device)
+            _, loss = model(xb.to(device), yb)
+            token_count = yb.numel()
+            val_loss += loss.item() * token_count
+            val_tokens += token_count
+
+    avg_train_loss = train_loss / train_tokens
+    avg_val_loss = val_loss / val_tokens
+    if avg_val_loss < best_val_loss:
+        best_val_loss = avg_val_loss
+        best_epoch = epoch + 1
+        torch.save(model.state_dict(), checkpoint_path)
+
+    print(f"Epoch {epoch+1}: train={avg_train_loss:.4f}  val={avg_val_loss:.4f}")
+
+model.load_state_dict(torch.load(checkpoint_path, map_location=device, weights_only=True))
+print(f"Restored best checkpoint: epoch {best_epoch}, val={best_val_loss:.4f}")
 ```
 
 **Cell 8:**
 ```python
-torch.save(model.state_dict(), "models/checkpoint.pt")
 tokenizer.save("models/tokenizer.json")
-print("Saved.")
+print(f"Tokenizer saved. Best checkpoint: epoch {best_epoch}, val_loss={best_val_loss:.4f}")
 ```
 
 **Cell 9** (test generation):
