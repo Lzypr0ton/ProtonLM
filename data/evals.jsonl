@@ -1,12 +1,12 @@
-{"prompt": "The proton is composed of", "expected": "three quarks"}
-{"prompt": "In quantum chromodynamics, the force between quarks is mediated by", "expected": "gluons"}
-{"prompt": "The strong nuclear force becomes stronger as quarks are", "expected": "pulled apart"}
-{"prompt": "A baryon is made of", "expected": "three quarks"}
-{"prompt": "Confinement means that isolated quarks", "expected": "cannot be observed"}
-{"prompt": "The color charge has three types: red, green, and", "expected": "blue"}
-{"prompt": "Asymptotic freedom implies that at high energies, quarks behave almost like", "expected": "free particles"}
-{"prompt": "The proton's mass is mostly due to", "expected": "binding energy of the strong force"}
-{"prompt": "Lattice QCD is a computational method used to", "expected": "simulate quark-gluon interactions"}
-{"prompt": "The Higgs boson gives mass to", "expected": "fundamental particles"}
-{"prompt": "Parton distribution functions describe", "expected": "the momentum distribution of quarks inside a proton"}
-{"prompt": "Deep inelastic scattering experiments revealed that protons contain", "expected": "point-like constituents called partons"}
+{"prompt": "In Figma, a frame is similar to", "expected": "an artboard"}
+{"prompt": "The shortcut for the Rectangle tool is", "expected": "R"}
+{"prompt": "A wireframe should use a", "expected": "boring font"}
+{"prompt": "To make a perfect circle in Figma, hold down the", "expected": "Shift key"}
+{"prompt": "The difference between UI and UX is that UI is how something looks and UX is how it", "expected": "works"}
+{"prompt": "SVG is preferred over PNG because it is", "expected": "scalable"}
+{"prompt": "To duplicate an element in Figma, press", "expected": "Command D"}
+{"prompt": "A task flow is a", "expected": "sequential set of steps"}
+{"prompt": "In prototyping, Smart Animate works when objects have the same", "expected": "name"}
+{"prompt": "The Scale tool shortcut in Figma is", "expected": "K"}
+{"prompt": "To set a default stroke and fill for new rectangles, go to Edit and select", "expected": "Set Default Properties"}
+{"prompt": "A component set with multiple versions is called a", "expected": "variant"}

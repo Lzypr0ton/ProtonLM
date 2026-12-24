@@ -73,8 +73,8 @@ for l in lines:
     if l not in seen:
         seen.add(l); unique.append(l)
 split = int(len(unique) * 0.9)
-open("data/train.txt", "w", encoding="utf-8").write("\n".join(unique[:split]))
-open("data/val.txt", "w", encoding="utf-8").write("\n".join(unique[split:]))
+open("data/train.txt", "w", encoding="utf-8").write(" ".join(unique[:split]))
+open("data/val.txt", "w", encoding="utf-8").write(" ".join(unique[split:]))
 print(f"train: {len(unique[:split])} lines, val: {len(unique[split:])} lines")
 ```
 
@@ -87,6 +87,7 @@ from torch.utils.data import Dataset, DataLoader
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 import math
 
+torch.manual_seed(42)
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Device: {device}")
 ```
@@ -100,7 +101,7 @@ tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
 tokenizer.decoder = decoders.ByteLevel()
 trainer = trainers.BpeTrainer(
     vocab_size=2048,
-    special_tokens=["[BOS]", "[EOS]", "[UNK]"],
+    special_tokens=["[UNK]"],
     initial_alphabet=pre_tokenizers.ByteLevel.alphabet()
 )
 tokenizer.train(["data/train.txt"], trainer)
@@ -146,6 +147,9 @@ class TinyGPT(nn.Module):
         ])
         self.lm_head = nn.Linear(n_embd, vocab, bias=False)
         self.lm_head.weight = self.tok_emb.weight
+        nn.init.normal_(self.tok_emb.weight, mean=0.0, std=0.02)
+        nn.init.normal_(self.pos_emb.weight, mean=0.0, std=0.02)
+        self.ln_f = nn.LayerNorm(n_embd)
         self.register_buffer(
             "causal_mask",
             torch.triu(torch.ones(block_size, block_size), diagonal=1).bool()
@@ -157,7 +161,7 @@ class TinyGPT(nn.Module):
         mask = self.causal_mask[:T, :T]
         for layer in self.layers:
             h = layer(h, src_mask=mask)
-        logits = self.lm_head(h)
+        logits = self.lm_head(self.ln_f(h))
         loss = None
         if targets is not None:
             loss = nn.functional.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
@@ -168,12 +172,12 @@ print(f"Params: {sum(p.numel() for p in model.parameters()):,}")
 print(f"Initial loss ≈ ln(V) = {math.log(V):.3f}")
 ```
 
-Rerun Cells 6–9 after this change so training and the saved checkpoint use causal attention.
+If you already ran an earlier version, rerun Cells 2–9 so the data format, tokenizer, model, and checkpoint stay in sync.
 
 **Cell 7:**
 ```python
 opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
-EPOCHS = 10
+EPOCHS = 30
 for epoch in range(EPOCHS):
     model.train()
     train_loss = 0
@@ -201,12 +205,17 @@ print("Saved.")
 **Cell 9** (test generation):
 ```python
 model.eval()
-prompt = "The proton is composed of"
-ids = tokenizer.encode(prompt).ids
+prompt = "In Figma, a frame is similar to"
+prompt_ids = tokenizer.encode(prompt).ids
+ids = prompt_ids.copy()
 with torch.no_grad():
     for _ in range(20):
-        logits, _ = model(torch.tensor([ids]).to(device))
-        next_id = torch.argmax(logits[0, -1]).item()
+        context = torch.tensor([ids[-model.block_size:]], device=device)
+        logits, _ = model(context)
+        logits = logits[0, -1] / 0.8
+        values, indices = torch.topk(logits, k=min(40, logits.numel()))
+        probabilities = torch.softmax(values, dim=-1)
+        next_id = indices[torch.multinomial(probabilities, num_samples=1)].item()
         ids.append(next_id)
 print(tokenizer.decode(ids))
 ```
